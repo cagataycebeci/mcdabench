@@ -1,7 +1,7 @@
 ---
 title: "mcdabench: Benchmarking for Multi-Criteria Decision Analysis"
 author: "Cagatay Cebeci"
-date: "2026-04-29"
+date: "2026-06-05"
 #output: html_document
 ---
 

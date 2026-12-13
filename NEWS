@@ -1,3 +1,36 @@
+# mcdabench 1.1.3 (2026-12-13)
+
+Bug fixes:
+
+* Weights recycled along columns instead of being applied per criterion (matrix * vector):
+    - waspas() (weighted product term), smart(), edas(), fuca(), gra(), maut(), mavt(), moora(), rov().
+* Cost criteria reversed twice (calcnormal() already orients cost criteria):
+    - electre1(), electre2(), electre3(), electre4(): the extra sign flip in the concordance/discordance loop was removed.
+    - promethee1(): the sign flip is now applied only when normethod = NULL.
+    - codas(): the negative-ideal solution is the column minimum for all criteria.
+    - gra(): the ideal solution is the column maximum for all criteria.
+    - megan(): the sign multiplication is applied only to raw data (normethod = NULL).
+    - copras(), ram(): cost columns are normalized in the raw direction because they are accumulated in their own S- term.
+* Cost criteria ignored when no normalization is performed:
+    - smart() (default normethod = NULL), wsm() (default normethod = NULL), mavt().
+* Other:
+    - fuca(): cost criteria received ranks in the opposite order to benefit criteria.
+    - mairca(): the smallest total gap is now ranked first.
+    - promethee5(): infeasible alternatives are now ranked last instead of first.
+    - ahp(): the consistency ratio used the wrong product for lambda max, and the Random Index table was shifted by one order.
+    - aroman(): tiesmethod argument is now honoured.
+    - fuca(): the weights-sum check uses a numerical tolerance.
+* Methods brought in line with their original publications (results change):
+    - aras(): optimal row x0 added, sum normalization over the extended matrix (cost criteria via reciprocals), K_i = S_i / S_0.
+    - ocra(): input/output preference ratings relative to the column minimum (Parkan and Wu); larger P is better.
+    - cocoso(): min-max normalization, P_i = sum of r_ij^w_j, k_ia = (S_i + P_i) / sum(S + P) (Yazdani et al., 2019).
+    - codas(): linear normalization (cost: min/x) and the relative assessment h_ik with threshold tau; `thr` is now tau (default 0.02).
+    - mabac(): removed the extra division of q_ij by (1 + |g_j|); the score is sum(v_ij - g_j).
+    - marcos(): default normethod is now "zavadskas" (cost: min/x), as in the original method.
+    - macont6(): sum-based, ratio-based and max-min normalizations (p = 0.4, q = 0.3 by default), signed rho_i, final score S = (S1 + S2 / sqrt(sum(S2^2))) / 2.
+    - aroman(): criterion type is not used in the normalization; R_i = exp(A_i^(1 - lambda) - L_i^lambda). `lambda = NULL` uses the total weight of the cost criteria.
+    - promethee2() to promethee6() and vikor() now honour `normethod` (it was silently ignored).
+
 # mcdabench 0.1.5 (2025-02-16)
 
 * Changes:
@@ -7,21 +40,27 @@
     - The normalization method based on MEREC was added to the normalize function.
     - The normalization method based on geometric mean was added to the normalize function.
 
-# mcdabench 1.0.1 (03-12-2025)
+# mcdabench 1.1.2 (05-06-2026)
+
+* Bug fix:
+    - A bug with rankcompare function was fixed. 
+
+# mcdabench 1.1.1 (04-29-2026)
+
+* Submission to CRAN:
+    - The package was submitted to the CRAN. 
+
+# mcdabench 1.0.3 (02-22-2026)
 
 * New features:
-    - The kwtcomp function for applying Kruskall-Wallis Test to compare differences between the rankings by multiple MCDA methods or scenarios.
+    - A new vignette was added to demonstrate decision making with the results from multiple MCDA methods.
 
 # mcdabench 1.0.2 (04-15-2025)
 * New features:
     - The rankentropycomp function to apply an entropy-based comparison for differences between the rankings by multiple MCDA methods or scenarios.
 
-# mcdabench 1.0.3 (05-30-2025)
+# mcdabench 1.0.1 (03-12-2025)
 
 * New features:
-    - A new vignette was added to demonstrate decision making with the results from multiple MCDA methods.
+    - The kwtcomp function for applying Kruskall-Wallis Test to compare differences between the rankings by multiple MCDA methods or scenarios.
 
-# mcdabench 1.1.1 (07-17-2025)
-
-* Submission to CRAN:
-    - The package was submitted to the CRAN. 

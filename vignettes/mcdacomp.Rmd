@@ -17,28 +17,30 @@ vignette: >
   %\VignetteTangle{TRUE}
 ---
 <style>
-body{
-  max-width: 90%; 
-  margin: 0 auto; 
+body {
+  max-width: 90%;
+  margin: 0 auto;
+  text-align: justify;
 }
-  text-align: justify
+
+p {
+  font-size: 1.2em;
 }
-p{font-size: 1.2em;}
 </style>
 
 ```{r setup, include=FALSE}
-options("width" = 260)
+old <- options(width = 260)
 knitr::opts_chunk$set(fig.width=11, fig.height=9)
 ```
 
 # Introduction
-This vignette is a comprehensive tutorial on how to use the `mcdabench` package in R for conducting Multi-Criteria Decision Analysis Analysis (MCDA). It presents the application of various MCDA methods to two simulated datasets, allowing users to understand and mcdabench different approaches for decision support.
+This vignette is a comprehensive tutorial on how to use the `mcdabench` package in R for conducting Multi-Criteria Decision Analysis (MCDA). It presents the application of various MCDA methods to two simulated datasets, allowing users to understand and mcdabench different approaches for decision support.
 
 # Required Packages
 The recent version of the package `mcdabench` from CRAN is installed with the following command:
 
 ```{r, eval=FALSE, message=FALSE, warning=FALSE}
-install.packages("mcdabench", dep=TRUE)
+# install.packages("mcdabench", dep=TRUE)
 ```
 
 If you have already installed `mcdabench`, you can load it into R working environment by using the following command:
@@ -67,8 +69,8 @@ The `calcnormal` function in the `mcdabench` package offers various common norma
 
 The following code snippet demonstrates the normalization of a decision matrix using four techniques available in the `calcnormal` function. 
 For example, `nmatrix1` is obtained using the `"maxmin"` type normalization, which scales values to a range between 0 and 1. Meanwhile, `nmatrix2`
-is calcnormald using the `"sum"` technique, where each criterion value is divided by the sum of all values for that criterion. 
-Below, the calcnormald matrix `nmatrix` is displayed below giving an idea.
+is normalized matrix using the `"sum"` technique, where each criterion value is divided by the sum of all values for that criterion. 
+Below, the normalized matrix `nmatrix` is displayed below giving an idea.
 
 ```{r, eval=TRUE, message=FALSE, warning=FALSE}
 nmatrix1 <- calcnormal(dmat, bcvec=bc, type="maxmin")
@@ -82,7 +84,7 @@ round(nmatrix1, 3) # MaxMin normalized matrix
 corplot(nmatrix1, xlab="Alternative", ylab="Criterion", title="MaxMin Normalized Matrix")
 ```
 
-To effectively visualize and compare the distribution of calcnormald values in MCDA studies, the `mcdabench` package offers the `boxplotmcda` function. 
+To effectively visualize and compare the distribution of normalized values in MCDA studies, the `mcdabench` package offers the `boxplotmcda` function. 
 This function is specifically designed to display the variability in the columns of MCDA matrices. The code below leverages `boxplotmcda` to generate 
  boxplots for `nmatrix1`, `nmatrix2`, `nmatrix3`, and `nmatrix4` for comparison purpose.
 
@@ -95,20 +97,20 @@ boxplotmcda(nmatrix4, mt = "Zavadskas-Turskis")
 par(opar)
 
 ```
-Above, the figure displays the distribution of calcnormald values for a decision matrix across 10 criteria (`C1` to `C10`), resulting from the application
+Above, the figure displays the distribution of normalized values for a decision matrix across 10 criteria (`C1` to `C10`), resulting from the application
 of four different normalization options such as "maxmin", "sum", "vector", and "zavadskas". Each boxplot visualizes how the values for each criterion are
 scaled by the respective normalization method.
 
 The common "maxmin" normalization scales the values of each criterion to a common range, typically between 0 and 1. We can observe the central tendency
-(median) and the spread (variability) of the calcnormald values for each criterion after this linear scaling. The "sum" technique calcnormals the values of 
-each criterion by dividing them by the sum of all values for that criterion. As a result, for each criterion, the calcnormald values will sum up to 1. 
+(median) and the spread (variability) of the normalized values for each criterion after this linear scaling. The "sum" technique calculates the values of 
+each criterion by dividing them by the sum of all values for that criterion. As a result, for each criterion, the normalized values will sum up to 1. 
 The "Vector" normalization (also known as Euclidean norm normalization) scales the values of each criterion by dividing them by the Euclidean norm 
-(or length) of the vector of values for that criterion. We can see that the scales and spreads of the calcnormald values can differ significantly from 
+(or length) of the vector of values for that criterion. We can see that the scales and spreads of the normalized values can differ significantly from 
 other methods. The "Zavadskas" normalization is another technique to bring the criteria values to a comparable scale. The resulting scale and distribution
 characteristics will depend on the specifics of the Zavadskas formula, which aims to provide a balanced and consistent scaling.
 
 According to the plots in the figure, "vector" and "zavadskas" normalization tend to preserve and amplify the inherent variability across the criteria 
-more than "maxnin" and "sum". This results in criteria with initially wider ranges exhibiting broader distributions post-normalization. Consequently, 
+more than "maxmin" and "sum". This results in criteria with initially wider ranges exhibiting broader distributions post-normalization. Consequently, 
 if the analysis aims to emphasize the natural variability of criteria, "vector" and "zavadskas" might be preferred, while "maxmin" and "sum" offer 
 a more balanced comparison. The choice of normalization should thus align with the data characteristics and the analysis objectives.
 
@@ -123,7 +125,7 @@ Some widely used methods include Equal Weights, GINI, CRITIC, MEREC, Geometric M
 and Rank-Sum (RS). These techniques help ensure more balanced and transparent weight assignments, enhancing the reliability and fairness of 
 decision-making processes.
 
-In the following code snippet, weights are calculated using various methods based on the decision matrix (`nmatrix3`) that has been previously calcnormald
+In the following code snippet, weights are calculated using various methods based on the decision matrix (`nmatrix3`) that has been previously normalized values
 using the "vector" normalization technique.
 
 ```{r, eval=TRUE, message=FALSE, warning=FALSE}
@@ -376,6 +378,17 @@ Alternatives like `G5` and `G6` also generally perform well, often appearing in 
  `G1`, `G4`, `G8`, and `G11`. This indicates that while a strict hierarchy might not always be present, groups of alternatives with comparable performance levels are identified.
     
 ```{r fig.width=8, fig.height=11}
-fod <- respref$preference_ranking
-flowplot(fod["BORDACNT",], colpal=terrain.colors(12), txtcol = "black", orientation = "vertical") 
+fod <- respref$flowdominance
+
+if (!is.null(fod) && "BORDACNT" %in% rownames(fod)) {
+  flowplot(
+    fod["BORDACNT", ],
+    colpal = terrain.colors(ncol(fod)),
+    txtcol = "black",
+    orientation = "vertical"
+  )
+}
+```
+```{r cleanup, include=FALSE}
+options(old)
 ```
