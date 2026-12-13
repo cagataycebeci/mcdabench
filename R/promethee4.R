@@ -38,7 +38,7 @@ promethee4 <- function(dmatrix, bcvec, weights, normethod = NULL, prefuncs = NUL
   # Handle thresholds
   if (is.null(thr)) {
     # thr <- as.list(rep(list(p = sd(dmatrix)), m))
-    thr <- as.list(rep(list(p = max(abs(apply(dmatrix, 2, diff)))), m)) # Default threshold per criterion
+    thr <- as.list(rep(list(p = max(abs(apply(nmatrix, 2, diff)))), m)) # Default threshold per criterion
     warning("No threshold provided. Using default threshold based on the maximum absolute difference for each criterion.")
   } else if (is.list(thr)) {
     if (length(thr) == 1 && m > 1) {
@@ -56,9 +56,9 @@ promethee4 <- function(dmatrix, bcvec, weights, normethod = NULL, prefuncs = NUL
     for (i in 1:n) {
       for (j in 1:n) {
         if (i != j) {
-          d <- dmatrix[i, k] - dmatrix[j, k]
+          d <- nmatrix[i, k] - nmatrix[j, k]
           # If the criterion requires to be minimized, reverse the sign of the difference
-          if (bcvec[k] == -1) {
+          if (is.null(normethod) && bcvec[k] == -1) {
             d <- -d
           }
 

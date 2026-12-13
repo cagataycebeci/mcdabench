@@ -59,7 +59,7 @@ promethee1 <- function(dmatrix, bcvec, weights, normethod = NULL,
         if (i != j) {
           d <- nmatrix[i, k] - nmatrix[j, k]
           # If the criterion requires to be minimized, reverse the sign of the difference
-          if (bcvec[k] == -1) {
+          if (is.null(normethod) && bcvec[k] == -1) {
             d <- -d
           }
 

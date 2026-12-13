@@ -52,7 +52,7 @@ promethee6 <- function(dmatrix, bcvec, weights, normethod = NULL, prefuncs = NUL
   if (is.null(thr)) {
     warning("No threshold provided. PROMETHEE method results may be affected.")
     # thr <- as.list(rep(list(p = sd(dmatrix)), m))
-    thr <- as.list(rep(list(p = max(abs(apply(dmatrix, 2, diff)))), m)) # A less 'surprising' default
+    thr <- as.list(rep(list(p = max(abs(apply(nmatrix, 2, diff)))), m)) # A less 'surprising' default
   } else if (is.list(thr)) {
     if (length(thr) == 1 && m > 1) {
       thr <- rep(thr, m)
@@ -69,8 +69,8 @@ promethee6 <- function(dmatrix, bcvec, weights, normethod = NULL, prefuncs = NUL
     for (i in 1:n) {
       for (j in 1:n) {
         if (i != j) {
-          d <- dmatrix[i, k] - dmatrix[j, k]
-          if (bcvec[k] == -1) {
+          d <- nmatrix[i, k] - nmatrix[j, k]
+          if (is.null(normethod) && bcvec[k] == -1) {
             d <- -d
           }
 

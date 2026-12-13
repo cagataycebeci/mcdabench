@@ -1,5 +1,5 @@
 # MACONT 6
-macont6 <- function(dmatrix, bcvec, weights, p=0.5, q=0.5, delta=0.5, theta=0.5, tiesmethod="average") {
+macont6 <- function(dmatrix, bcvec, weights, p=0.4, q=0.3, delta=0.5, theta=0.5, tiesmethod="average") {
   if (!is.matrix(dmatrix) && !is.data.frame(dmatrix)) {
     stop("Decision matrix (dmatrix) must be a matrix or a data frame.")
   }
@@ -17,55 +17,42 @@ macont6 <- function(dmatrix, bcvec, weights, p=0.5, q=0.5, delta=0.5, theta=0.5,
   m <- nrow(dmatrix)
   n <- ncol(dmatrix)
 
-  nmatrix1 <- calcnormal(dmatrix, bcvec, type="ratio")
-  nmatrix2 <- calcnormal(dmatrix, bcvec, type="maxmin")
-  nmatrix3 <- calcnormal(dmatrix, bcvec, type="vector")
-
-  # Calculate balanced calcnormald values
-  xbmatrix <- p * nmatrix1 + q * nmatrix2 + (1 - p - q) * nmatrix3
-
-  # Compute S1(a_i) and S2(a_i) values.
-  S1 <- numeric(m)
-  S2 <- numeric(m)
-
-  # Calculate rho_i and zeta_i values
-  rho <- numeric(m)
-  zeta <- numeric(m)
-
-  for (i in 1:m) {
-    rho_sum_sq <- 0
-    zeta_prod_num <- 1
-    zeta_prod_den <- 1
-
-    for (j in 1:n) {
-      rho_sum_sq <- rho_sum_sq + (weights[j] * (xbmatrix[i, j] - mean(xbmatrix[, j])))^2
-
-      if (xbmatrix[i, j] >= mean(xbmatrix[, j])) {
-        zeta_prod_num <- zeta_prod_num * (xbmatrix[i, j] - mean(xbmatrix[, j]))^weights[j]
-      }
-      if (xbmatrix[i, j] <= mean(xbmatrix[, j])) {
-        zeta_prod_den <- zeta_prod_den * (mean(xbmatrix[, j]) - xbmatrix[i, j])^weights[j]
-      }
-    }
-    rho[i] <- sqrt(rho_sum_sq)
-    if (zeta_prod_den != 0) {
-      zeta[i] <- zeta_prod_num / zeta_prod_den
-    } else {
-      zeta[i] <- 0 # Avoid division by zero
-    }
-
-    S1[i] <- delta * rho[i] / sqrt(sum(rho^2)) + (1 - delta) * zeta[i] / sqrt(sum(zeta^2))
-    S2[i] <- theta * max(weights * (xbmatrix[i, ] - colMeans(xbmatrix))) +
-             (1 - theta) * min(weights * (xbmatrix[i, ] - colMeans(xbmatrix)))
+  if (p < 0 || q < 0 || p + q > 1) {
+    stop("p and q must be non-negative and p + q must not exceed 1.")
   }
 
-  # Compute final comprehensive score
-  S <- (S1 + S2) / (2 + sqrt(sum(S1^2)))
+  # Three normalizations: sum-based, ratio-based and max-min
+  nmatrix1 <- calcnormal(dmatrix, bcvec, type="sum")
+  nmatrix2 <- calcnormal(dmatrix, bcvec, type="zavadskas")
+  nmatrix3 <- calcnormal(dmatrix, bcvec, type="maxmin")
 
-  # Rank alternatives based on comprehensive scores
-  # ranking <- order(S, decreasing = TRUE)
+  # Mixed (balanced) normalization
+  xbmatrix <- p * nmatrix1 + q * nmatrix2 + (1 - p - q) * nmatrix3
+
+  # Deviations from the virtual reference (column means)
+  devmatrix <- sweep(xbmatrix, 2, colMeans(xbmatrix), "-")
+  wdev <- sweep(devmatrix, 2, weights, "*")
+
+  # rho_i: signed weighted sum of deviations
+  rho <- rowSums(wdev)
+
+  # zeta_i: geometric ratio of the above-average to the below-average deviations
+  zeta <- numeric(m)
+  for (i in 1:m) {
+    above <- devmatrix[i, ] > 0
+    below <- devmatrix[i, ] < 0
+    zeta[i] <- prod(devmatrix[i, above]^weights[above]) /
+               prod((-devmatrix[i, below])^weights[below])
+  }
+
+  S1 <- delta * rho / sqrt(sum(rho^2)) + (1 - delta) * zeta / sqrt(sum(zeta^2))
+  S2 <- theta * apply(wdev, 1, max) + (1 - theta) * apply(wdev, 1, min)
+
+  # Final comprehensive score
+  S <- 0.5 * (S1 + S2 / sqrt(sum(S2^2)))
+
   ranking <- rank(-S, ties.method=tiesmethod)
-  
+
   results <- list(
     balance_matrix = xbmatrix,
     S1_values = S1,

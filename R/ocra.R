@@ -13,45 +13,33 @@ ocra <- function(dmatrix, bcvec, weights, tiesmethod = "average") {
   n <- nrow(dmatrix)
   m <- ncol(dmatrix)
 
-  # Determine Reference Values (Max for Benefit, Min for Cost)
-  rvals <- numeric(m)
+  dmatrix <- as.matrix(dmatrix)
+  cmin <- apply(dmatrix, 2, min)
+  cmax <- apply(dmatrix, 2, max)
+  cmin[cmin == 0] <- 1e-6   # OCRA divides by the column minimum
+
+  I <- rep(0, n)  # Input (cost) preference
+  O <- rep(0, n)  # Output (benefit) preference
   for (j in seq_len(m)) {
-    rvals[j] <- ifelse(bcvec[j] == 1, max(dmatrix[, j]), min(dmatrix[, j]))
-  }
-
-  # Prevent division errors
-  rvals[rvals == 0] <- 1e-6
-
-  # Compute Impact Values
-  I <- rep(0, n)  # Cost impact
-  O <- rep(0, n)  # Benefit impact
-  for (i in seq_len(n)) {
-    for (j in seq_len(m)) {
-      if (bcvec[j] == 1) {
-        O[i] <- O[i] + weights[j] * ((rvals[j] - dmatrix[i, j]) / rvals[j])
-      } else {
-        I[i] <- I[i] + weights[j] * ((dmatrix[i, j] - rvals[j]) / rvals[j])
-      }
+    if (bcvec[j] == 1) {
+      O <- O + weights[j] * (dmatrix[, j] - cmin[j]) / cmin[j]
+    } else {
+      I <- I + weights[j] * (cmax[j] - dmatrix[, j]) / cmin[j]
     }
   }
-
-  # Normalize I and O
-  O <- O - min(O)
   I <- I - min(I)
-
-  # Calculate Total Performance Score (P)
+  O <- O - min(O)
   P <- I + O - min(I + O)
 
-  ranking <- rank(P, ties.method = tiesmethod)
-  
+  ranking <- rank(-P, ties.method = tiesmethod)
+  names(ranking) <- rownames(dmatrix)
+
   results <- list(
-    reference_values = rvals,
+    reference_values = cmin,
     cost_impact_I = I,
     benefit_impact_O = O,
     total_performance_P = P,
     rank = ranking
   )
-
   return(results)
 }
-

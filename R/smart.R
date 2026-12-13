@@ -32,6 +32,9 @@ smart <- function(dmatrix, bcvec=NULL, weights, normethod=NULL, valfuncs = NULL,
       max_val <- max(nmatrix[, j])
       if (min_val == max_val) {
         return(function(x) 0.5) 
+      } else if (is.null(normethod) && bcvec[j] == -1) {
+        # No normalization: calcnormal() did not orient cost criteria, so reverse them here
+        return(function(x) (max_val - x) / (max_val - min_val))
       } else {
         return(function(x) (x - min_val) / (max_val - min_val))
       }
@@ -47,7 +50,7 @@ smart <- function(dmatrix, bcvec=NULL, weights, normethod=NULL, valfuncs = NULL,
   }
 
   # Calculate weighted value matrix
-  wvmatrix <- vmatrix * w
+  wvmatrix <- sweep(vmatrix, 2, w, "*")
 
   # Calculate overall scores
   overall_scores <- rowSums(wvmatrix)

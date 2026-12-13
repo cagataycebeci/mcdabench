@@ -103,7 +103,7 @@ maut <- function(dmatrix, bcvec, weights, utilfuncs = NULL, normutil = TRUE, ss=
   }
   
   # Calculate the weighted average utility scores for each alternative
-  overall_scores <- rowSums(utility_matrix * weights)
+  overall_scores <- rowSums(sweep(utility_matrix, 2, weights, "*"))
   ranking <- rank(-overall_scores, ties.method = tiesmethod)
   names(ranking) <- rownames(dmatrix)
   

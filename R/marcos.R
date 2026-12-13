@@ -1,5 +1,5 @@
 # Measurement of Alternatives and Ranking According to Compromise Solution (MARCOS)
-marcos <- function(dmatrix, bcvec, weights, normethod = "ratio", tiesmethod="average") {
+marcos <- function(dmatrix, bcvec, weights, normethod = "zavadskas", tiesmethod="average") {
   # Input checks
   if (!is.matrix(dmatrix) && !is.data.frame(dmatrix)) {
     stop("Decision matrix (dmatrix) must be a matrix or a data frame.")

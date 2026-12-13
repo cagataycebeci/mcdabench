@@ -25,7 +25,7 @@ moora <- function(dmatrix, bcvec, weights, tiesmethod="average") {
   }
 
   # Weighted Normalized Decision Matrix
-  wmatrix <- vmatrix * weights
+  wmatrix <- sweep(vmatrix, 2, weights, "*")
 
   # Optimization Values
   optvals <- numeric(n)

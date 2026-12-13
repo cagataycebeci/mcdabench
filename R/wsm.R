@@ -15,7 +15,9 @@ wsm <- function(dmatrix, bcvec, weights, normethod=NULL, tiesmethod="average") {
   m <- ncol(dmatrix)
  
   if (is.null(normethod)){
-     nmatrix <- dmatrix
+     # No normalization: reverse cost criteria within their range so that lower raw values score higher
+     nmatrix <- as.matrix(dmatrix)
+     for (j in which(bcvec == -1)) nmatrix[, j] <- max(nmatrix[, j]) + min(nmatrix[, j]) - nmatrix[, j]
   } else{
      nmatrix <- calcnormal(dmatrix, bcvec = bcvec, type = normethod)
   }

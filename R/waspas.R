@@ -19,7 +19,7 @@ waspas <- function(dmatrix, bcvec, weights, normethod="linear", v=0.5, tiesmetho
   wmatrix <- sweep(nmatrix, 2, weights, "*")
 
   qsum <- rowSums(wmatrix)
-  qprod <- apply(nmatrix ^ weights, 1, prod)
+  qprod <- apply(sweep(nmatrix, 2, weights, "^"), 1, prod)
   
   p <- v * qsum + (1 - v) * qprod
   

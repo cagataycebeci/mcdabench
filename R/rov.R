@@ -21,7 +21,7 @@ rov <- function(dmatrix, bcvec, weights, normethod="maxmin", tiesmethod="average
   # Normalize the decision matrix
   nmatrix <- calcnormal(dmatrix, bcvec=bcvec, type=normethod)
   
-  ui <- rowSums(nmatrix * weights)
+  ui <- rowSums(sweep(nmatrix, 2, weights, "*"))
 
   ranking <- rank(-ui, ties.method = tiesmethod)
   names(ranking) <- rownames(dmatrix)

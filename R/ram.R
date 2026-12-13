@@ -15,7 +15,9 @@ ram <- function(dmatrix, bcvec, weights, normethod = "sum", tiesmethod="average"
   m <- ncol(dmatrix)
 
   # Normalized the decision matrix
-  nmatrix <- calcnormal(dmatrix, bcvec=bcvec, type=normethod)
+  # RAM keeps cost criteria in their own sum (S-), so normalize all columns in
+  # the raw direction; calcnormal() would invert costs and they would be reversed twice
+  nmatrix <- calcnormal(dmatrix, bcvec=rep(1, ncol(dmatrix)), type=normethod)
   
   # Perform element-wise multiplication with weights
   wmatrix <- sweep(nmatrix, 2, weights, "*")

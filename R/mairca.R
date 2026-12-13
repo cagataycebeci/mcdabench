@@ -31,7 +31,7 @@ mairca <- function(dmatrix, bcvec, weights, tiesmethod="average") {
   # Calclate Qi values
   Q <- rowSums(gmatrix)
 
-  ranking <- rank(-Q, ties.method = tiesmethod)
+  ranking <- rank(Q, ties.method = tiesmethod)
   names(ranking) <- rownames(dmatrix)
 
   results <- list(Q = Q, rank=ranking)

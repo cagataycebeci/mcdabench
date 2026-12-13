@@ -26,7 +26,7 @@ mabac <- function(dmatrix, bcvec, weights, tiesmethod="average") {
   G <- apply(wmatrix, 2, function(x) prod(x) ^ (1 / n))
 
   # Border approximation area (adjusted for numerical stability)
-  Q <- sweep(wmatrix, 2, G, "-") / (1 + abs(G) + 1e-6)
+  Q <- sweep(wmatrix, 2, G, "-")
   
   # Scores and ranking
   score <- rowSums(Q)

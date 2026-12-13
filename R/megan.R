@@ -32,7 +32,8 @@ megan <- function(dmatrix, bcvec, weights="gini", normethod=NULL, thr=NULL, tht=
   wmatrix <- sweep(nmatrix, 2, w, "*") 
 
   # Convert the costs to benefits
-  amatrix <- sweep(wmatrix, 2, bcvec, "*") 
+  # (calcnormal() already orients the criteria, so the sign is applied only to raw data)
+  amatrix <- if (is.null(normethod)) sweep(wmatrix, 2, bcvec, "*") else wmatrix
   
   # Find the minimum values of criteria
   minvec <- abs(apply(amatrix, 2, min))

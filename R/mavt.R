@@ -60,6 +60,8 @@ mavt <- function(dmatrix, bcvec, weights, valfuncs = NULL, normvals = TRUE, ss =
 
   for (j in 1:m) {
     values <- dmatrix[, j]
+    # Cost criterion: reflect within the observed range so that lower raw values get higher value
+    if (bcvec[j] == -1) values <- max(values) + min(values) - values
     if (valfuncs[j] == "linear") {
       vj <- values
     } else if (valfuncs[j] == "exp") {
@@ -92,7 +94,7 @@ mavt <- function(dmatrix, bcvec, weights, valfuncs = NULL, normvals = TRUE, ss =
   }
   
   # Calculate the weighted average value scores
-  overall_scores <- rowSums(value_matrix * weights)
+  overall_scores <- rowSums(sweep(value_matrix, 2, weights, "*"))
   names(overall_scores) <- rownames(dmatrix)
   
   ranking <- rank(-overall_scores, ties.method = tiesmethod)

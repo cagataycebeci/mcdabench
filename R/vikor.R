@@ -22,11 +22,12 @@ vikor <- function(dmatrix, bcvec, weights, normethod = "maxmin", v = 0.5, tiesme
   
   for (j in 1:m) {
     if (bcvec[j] == 1) {
-      f_star[j] <- max(dmatrix[, j])
-      f_minus[j] <- min(dmatrix[, j])
+      f_star[j] <- max(nmatrix[, j])
+      f_minus[j] <- min(nmatrix[, j])
     } else if (bcvec[j] == -1) {
-      f_star[j] <- min(dmatrix[, j])
-      f_minus[j] <- max(dmatrix[, j])
+      # calcnormal() has already oriented cost criteria (higher = better)
+      f_star[j] <- max(nmatrix[, j])
+      f_minus[j] <- min(nmatrix[, j])
     } else {
       stop("Invalid criteria type. Must be 1 or -1.")
     }
@@ -36,8 +37,8 @@ vikor <- function(dmatrix, bcvec, weights, normethod = "maxmin", v = 0.5, tiesme
   R <- numeric(n)
   
   for (i in 1:n) {
-    S[i] <- sum(weights * (f_star - dmatrix[i, ]) / (f_star - f_minus))
-    R[i] <- max(weights * (f_star - dmatrix[i, ]) / (f_star - f_minus))
+    S[i] <- sum(weights * (f_star - nmatrix[i, ]) / (f_star - f_minus))
+    R[i] <- max(weights * (f_star - nmatrix[i, ]) / (f_star - f_minus))
   }
   
   S_star <- min(S)
