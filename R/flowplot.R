@@ -1,6 +1,6 @@
-# Dominance flow plot
 flowplot <- function(rankvec, colpal, txtcol = "black", orientation = "horizontal") {
   rankorder <- order(rankvec)
+  
   if (is.null(names(rankvec))) {
     names(rankvec) <- paste0("A", seq_along(rankvec))
   }
@@ -41,7 +41,10 @@ flowplot <- function(rankvec, colpal, txtcol = "black", orientation = "horizonta
 
   vertex_colors_for_plot <- node_colors_map[igraph::V(g)$name]
 
-  par(mar = c(2, 2, 2, 2)) 
+  oldpar <- par(no.readonly = TRUE)
+  on.exit(par(oldpar))
+  par(mar = c(2, 2, 2, 2))
+
   graphics::plot(
     g,
     layout = layout_func,
@@ -63,6 +66,7 @@ flowplot <- function(rankvec, colpal, txtcol = "black", orientation = "horizonta
   for (i in seq_len(nrow(el))) {
     from <- el[i, 1]
     to <- el[i, 2]
+
     from_coord <- coords[which(igraph::V(g)$name == from), ]
     to_coord   <- coords[which(igraph::V(g)$name == to), ]
 
@@ -76,7 +80,7 @@ flowplot <- function(rankvec, colpal, txtcol = "black", orientation = "horizonta
       x = label_coord[1],
       y = label_coord[2],
       labels = edgelabs[i],
-      col = "black", cex = 1.0, font = 2
+      col = txtcol, cex = 1.0, font = 2
     )
   }
 }

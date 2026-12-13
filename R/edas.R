@@ -32,8 +32,8 @@ edas <- function(dmatrix, bcvec, weights, tiesmethod="average") {
   pda[pda < 0] <- 0
   nda[nda < 0] <- 0
   
-  sp <- rowSums(weights * pda)
-  sn <- rowSums(weights * nda)
+  sp <- rowSums(sweep(pda, 2, weights, "*"))
+  sn <- rowSums(sweep(nda, 2, weights, "*"))
   
   nsp <- sp / max(sp)
   nsn <- 1 - sn / max(sn)

@@ -1,6 +1,6 @@
 ahp <- function(pmatrix, method="maxeig", weights=NULL, tiesmethod="average") {
   # Predefined Random Index values from Saaty's AHP model
-  ri <- c(0, 0, 0, 0.58, 0.9, 1.12, 1.24, 1.32, 1.41,
+  ri <- c(0, 0, 0.58, 0.9, 1.12, 1.24, 1.32, 1.41,
           1.45, 1.49, 1.51, 1.48, 1.56, 1.57, 1.59)
   
   k <- length(ri)
@@ -56,7 +56,7 @@ ahp <- function(pmatrix, method="maxeig", weights=NULL, tiesmethod="average") {
   }
   
   # Compute maximum eigenvalue & consistency index
-  lambdamax <- mean(rowSums(pmatrix * weights) / weights)
+  lambdamax <- mean(as.numeric(pmatrix %*% weights) / weights)
   idxcons <- (lambdamax - n) / (n - 1)
 
   # Calculate Consistency Ratio safely

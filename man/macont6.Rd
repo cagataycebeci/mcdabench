@@ -6,21 +6,21 @@
 MACONT 6 applies a multi-step normalization process to rank alternatives based on multiple criteria using a combination of arithmetic and geometric weighted averaging.
 }
 \usage{
-macont6(dmatrix, bcvec, weights, p=0.5, q=0.5, delta=0.5, theta=0.5, tiesmethod="average")
+macont6(dmatrix, bcvec, weights, p=0.4, q=0.3, delta=0.5, theta=0.5, tiesmethod="average")
 }
 \arguments{
   \item{dmatrix}{A numeric matrix (m alternatives x n criteria) representing the initial decision matrix.}
   \item{bcvec}{A numeric vector indicating the type of criteria: \code{1} for benefit criteria (higher is better), \code{-1} for cost criteria (lower is better).}
   \item{weights}{A numeric vector representing the importance of each criterion. If not provided, equal weights are assumed.}
-  \item{p}{A numeric value (between 0 and 1) representing the weight for the arithmetic averaging operator.}
-  \item{q}{A numeric value (between 0 and 1) representing the weight for the geometric averaging operator.}
+  \item{p}{A numeric value (between 0 and 1) representing the weight of the sum-based normalization in the mixed normalization (default 0.4).}
+  \item{q}{A numeric value (between 0 and 1) representing the weight of the ratio-based normalization (default 0.3). The remaining weight \eqn{1-p-q} goes to the max-min normalization.}
   \item{delta}{A numeric value (between 0 and 1) controlling the influence of rho and zeta in the ranking process.}
   \item{theta}{A numeric value (between 0 and 1) adjusting preference functions for ranking.}
   \item{tiesmethod}{The ties method to be applied in rank calculation. The default value is 'average'. Other options are 'min', 'max', and 'none'.}
 }
 \details{
   \enumerate{
-    \item The decision matrix \code{dmatrix} is normalized using three different techniques: ratio-based, max-min, and vector normalization.
+    \item The decision matrix \code{dmatrix} is normalized using three different techniques: sum-based, ratio-based and max-min normalization.
     \item A balanced normalized matrix is computed using weighted averages of the three normalization methods.
     \item The S1 and S2 ranking values are calculated using rho and zeta components.
     \item A final ranking score (\eqn{S}) is derived, adjusting for preference weighting.

@@ -15,6 +15,9 @@ sensplot(senstable, topn = 10, colpal = NULL, type = "bar", mtitle = NULL)
   \item{type}{Type of plot. Choose between \code{"bar"} (default) or \code{"pie"}.}
   \item{mtitle}{Main title of the plot. If \code{NULL}, defaults to \code{"Sensitivity Analysis"}.}
 }
+\value{
+  No return value.
+}
 \details{
 This function is a companion to \code{weisana()} and is designed to offer a quick graphical summary of how frequently different ranking outcomes appear across weight scenarios. The bar plot also includes percentage labels above the bars for easy interpretation.
 }

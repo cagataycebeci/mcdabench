@@ -9,7 +9,7 @@ fuca <- function(dmatrix, bcvec, weights, tiesmethod="average") {
   if (!all(bcvec %in% c(-1, 1)) || length(bcvec) != ncol(dmatrix)) {
     stop("The benefit/cost vector (bcvec) must contain -1 (cost) or 1 (benefit) values and have the same length as the number of criteria.")
   }
-  if (sum(weights) != 1) {
+  if (abs(sum(weights) - 1) > 1e-6) {
     stop("The sum of the weights must be 1.")
   }
   
@@ -22,14 +22,12 @@ fuca <- function(dmatrix, bcvec, weights, tiesmethod="average") {
 
   for (j in 1:m) {
     values <- dmatrix[, j]
-    ranked_indices <- order(values, decreasing = (bcvec[j] == 1)) # Decreasing for benefit, increasing for cost
-    ranks <- rank(values[ranked_indices], ties.method = tiesmethod)
-    original_order_ranks <- numeric(n)
-    original_order_ranks[ranked_indices] <- ranks
+    # Best alternative gets the highest score (n) for both benefit and cost criteria
+    original_order_ranks <- rank(if (bcvec[j] == 1) values else -values, ties.method = tiesmethod)
     rmatrix[, j] <- original_order_ranks
   }
 
-  weighted_rank_scores <- rowSums(rmatrix * weights)
+  weighted_rank_scores <- rowSums(sweep(rmatrix, 2, weights, "*"))
   
   ranking <- rank(-weighted_rank_scores, ties.method = tiesmethod)
   names(ranking) <- rownames(dmatrix)

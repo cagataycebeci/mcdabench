@@ -24,7 +24,6 @@ electre1 <- function(dmatrix, bcvec, weights, ct = 0.65, dt = 0.35, tiesmethod =
       d_max <- 0
       for (k in 1:m) {
         d <- nmatrix[i, k] - nmatrix[j, k]
-        if (bcvec[k] == -1) d <- -d
         if (d >= 0) c_sum <- c_sum + weights[k]
         if (d < 0 && abs(d) > d_max) d_max <- abs(d)
       }

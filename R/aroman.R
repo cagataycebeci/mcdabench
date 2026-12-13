@@ -9,16 +9,13 @@ aroman <- function(dmatrix, bcvec, weights, beta=0.5, lambda=0.5, tiesmethod="av
   if(beta < 0 || beta> 1) 
     stop("Beta must be between 0 and 1.")
  
-  if(lambda < 0 || lambda > 1) 
-    stop("Lambda must be between 0 and 1.")
+  if(!is.null(lambda) && (lambda < 0 || lambda > 1))
+    stop("Lambda must be between 0 and 1 (or NULL).")
   
   m <- nrow(dmatrix) 
   n <- ncol(dmatrix) 
-
-  nmatrix1 <- calcnormal(dmatrix, bcvec, type="maxmin")
-  nmatrix2 <- calcnormal(dmatrix, bcvec, type="vector")
-
-  Tnorm <- (beta * nmatrix1 + (1 - beta) * nmatrix2) / 2
+  m <- nrow(dmatrix)
+  n <- ncol(dmatrix)
 
   if(missing(weights)){
     W <- rep(1/n, n)
@@ -29,29 +26,33 @@ aroman <- function(dmatrix, bcvec, weights, beta=0.5, lambda=0.5, tiesmethod="av
     W <- weights
   }
 
-  if (!is.numeric(W) || length(W) != ncol(dmatrix)) {
-      stop("Weights must be a numeric vector with the same length as the number of criteria.")
-  }
+  dmatrix <- as.matrix(dmatrix)
 
-  That <- Tnorm * matrix(W, nrow = m, ncol = n, byrow = TRUE)
+  # Two-step normalization (Bošković et al., 2023). The criterion type is NOT used here:
+  # it enters through the separate sums L (cost) and A (benefit) below.
+  tmm <- sweep(sweep(dmatrix, 2, apply(dmatrix, 2, min), "-"), 2,
+               apply(dmatrix, 2, max) - apply(dmatrix, 2, min), "/")
+  tmm[is.nan(tmm)] <- 0
+  tvec <- sweep(dmatrix, 2, sqrt(colSums(dmatrix^2)), "/")
+  Tnorm <- (beta * tmm + (1 - beta) * tvec) / 2
 
-  L <- numeric(m) # For cost criteria
-  A <- numeric(m) # For benefit criteria
+  # Weighted normalized matrix
+  That <- sweep(Tnorm, 2, W, "*")
 
-  if(length(bcvec) != n) {
-    stop("Check the lenght of bcvec!")
-  }
+  # Sums over cost (min-type) and benefit (max-type) criteria
+  L <- rowSums(That[, bcvec == -1, drop = FALSE])
+  A <- rowSums(That[, bcvec == 1, drop = FALSE])
 
-  for (i in 1:m) {
-    L[i] <- sum(That[i, which(bcvec == -1)])
-    A[i] <- sum(That[i, which(bcvec == 1)])
-  }
+  # lambda = NULL uses the total weight of the cost criteria (Bošković et al., 2023)
+  if (is.null(lambda)) lambda <- sum(W[bcvec == -1])
 
-  R <- (L^lambda + A^(1 - lambda))^(1 / (1 - lambda))
+  # Final score: higher is better
+  R <- exp(A^(1 - lambda) - L^lambda)
+  names(R) <- rownames(dmatrix)
 
-  #ranking <- order(R, decreasing = TRUE)
-  ranking <- rank(-R, ties.method="average")
- 
+  ranking <- rank(-R, ties.method=tiesmethod)
+  names(ranking) <- rownames(dmatrix)
+
   results <- list(
     L = L,
     A = A,

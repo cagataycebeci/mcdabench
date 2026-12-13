@@ -13,7 +13,7 @@ aroman(dmatrix, bcvec, weights, beta = 0.5, lambda = 0.5, tiesmethod="average")
   \item{bcvec}{A numeric vector indicating the type of criteria: \code{1} for benefit criteria (higher is better), \code{-1} for cost criteria (lower is better).}
   \item{weights}{A numeric vector representing the importance of each criterion. If not provided, equal weights are assumed.}
   \item{beta}{A numeric value (default: 0.5) controlling the balance between max-min and vector normalization methods.}
-  \item{lambda}{A numeric value (default: 0.5) adjusting the final ranking calculation by weighting cost and benefit criteria.}
+  \item{lambda}{A numeric value (default: 0.5) adjusting the final ranking calculation by weighting cost and benefit criteria: \eqn{R_i = \exp(A_i^{1-\lambda} - L_i^{\lambda})}. If \code{NULL}, the total weight of the cost criteria is used.}
   \item{tiesmethod}{The ties method to be applied in rank calculation. The default value is 'average'. Other options are 'min', 'max', and 'none'.}
 }
 \details{

@@ -29,6 +29,9 @@ This package is suited for applications in various decision-making contexts, suc
 
 For detailed examples and method-specific information, refer to the help pages of individual functions.
 }
+\value{
+  No return value. This documentation describes the \code{mcdabench} package and its functionality.
+}
 \author{
 Cagatay Cebeci
 }

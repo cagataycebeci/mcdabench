@@ -38,9 +38,6 @@ electre4 <- function(dmatrix, bcvec, weights, p = NULL, q = NULL, v = NULL, thr 
         discordance_max <- 0
         for (k in 1:m) {
           d <- nmatrix[i, k] - nmatrix[j, k]
-          if (bcvec[k] == -1) {
-            d <- -d
-          }
 
           # Pseudo-criterion evaluation
           if (d >= q[[k]]$q) {

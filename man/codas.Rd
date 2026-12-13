@@ -7,18 +7,17 @@
   This method ranks alternatives based on a combination of Euclidean and Taxicab distances from the negative ideal solution.
 }
 \usage{
-codas(dmatrix, bcvec, weights, thr = 0.1, tiesmethod="average")
+codas(dmatrix, bcvec, weights, thr = 0.02, tiesmethod="average")
 }
 \arguments{
   \item{dmatrix}{A numeric matrix representing the decision matrix. Rows are alternatives and columns are criteria.}
   \item{bcvec}{A numeric vector indicating the benefit/cost nature of each criterion. Use 1 for benefit (to be maximized) and -1 for cost (to be minimized). The length of \code{bcvec} must equal the number of columns in \code{dmatrix}.}
   \item{weights}{A vector of weights representing the relative importance of each criterion. See \code{\link{calcweights}} for details.}
-  \item{thr}{A numeric value between 0 and 1 representing the threshold parameter. It influences the balance between Euclidean and Taxicab distances in the appraisal score calculation. Default is 0.1.}
+  \item{thr}{A numeric value between 0 and 1 representing the threshold parameter. The threshold \eqn{\tau} of the relative assessment: when the Euclidean distances of two alternatives differ by less than \code{thr}, their Taxicab distances are also compared (Keshavarz Ghorabaee et al., 2016). Default is 0.02.}
   \item{tiesmethod}{The ties method to be applied in rank calculation. The default value is 'average'. Other options are 'min', 'max', and 'none'.}
 }
 \details{
-  The CODAS method evaluates alternatives by calculating their distances from the negative ideal solution using both Euclidean and Taxicab metrics. A combinative appraisal score is then computed, 
-  giving more preference to the Euclidean distance. The alternatives are ranked based on these appraisal scores in descending order.
+  The CODAS method evaluates alternatives by calculating their distances from the negative ideal solution using both Euclidean and Taxicab metrics. The relative assessment score of each alternative sums the pairwise differences of the Euclidean distances, adding the differences of the Taxicab distances when two Euclidean distances are closer than \code{thr}. The alternatives are ranked based on these appraisal scores in descending order.
 }
 \value{
   A list containing the following components:

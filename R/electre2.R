@@ -28,7 +28,6 @@ electre2 <- function(dmatrix, bcvec, weights, p = NULL, q = NULL, v = NULL,
       discordance_max <- 0
       for (k in 1:m) {
         d <- nmatrix[i, k] - nmatrix[j, k]
-        if (bcvec[k] == -1) d <- -d
 
         if (d >= q[[k]]$q) {
           concordance_sum <- concordance_sum + weights[k]

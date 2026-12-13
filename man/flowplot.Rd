@@ -14,6 +14,9 @@ flowplot(rankvec, colpal, txtcol = "black", orientation = "horizontal")
   \item{txtcol}{Color for vertex labels. Defaults to black.}
   \item{orientation}{Layout direction of the flow. Use \code{"horizontal"} (default) or \code{"vertical"}.}
 }
+\value{
+  No return value.
+}
 \details{
 The function draws a graph in which each node represents an alternative. Arrows indicate flow of preference: a ">" means dominance, while "=" indicates tie. 
 The layout is determined by the specified orientation. Edge labels are automatically positioned slightly above the edge direction based on flow geometry.

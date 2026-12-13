@@ -12,7 +12,9 @@ copras <- function(dmatrix, bcvec, weights, normethod="sum", tiesmethod="average
 
   # Normalization (Sum Normalization)
   #nmatrix <- sweep(dmatrix, 2, colSums(dmatrix), "/")
-  nmatrix <- calcnormal(dmatrix,bcvec, type=normethod)
+  # COPRAS keeps cost criteria in their own sum (S-), so normalize all columns in
+  # the raw direction; calcnormal() would invert costs and they would be reversed twice
+  nmatrix <- calcnormal(dmatrix, rep(1, ncol(dmatrix)), type=normethod)
 
   # Weighted Normalized Matrix 
   wmatrix <- sweep(nmatrix, 2, weights, "*")

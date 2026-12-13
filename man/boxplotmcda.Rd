@@ -5,14 +5,17 @@
   A function to create boxplots for a Multi-criteria Decision Analysis (MCDA) data matrices with customizable labels, colors, and additional arguments.
 }
 \usage{
-boxplotmcda(datamatrix, labels = NULL, colors = NULL, ax = NULL, mt = NULL)
+boxplotmcda(datamatrix, labels = NULL, colors = NULL, mt = NULL, ...)
 }
 \arguments{
   \item{datamatrix}{A numeric data matrix to generate boxplots.}
   \item{labels}{Optional character vector for labeling the x-axis. Default is \code{NULL}, which assigns sequential labels such as \code{"A1"}, \code{"A2"}, etc.}
   \item{colors}{Optional vector specifying colors for each box. Default is \code{NULL}, which uses a rainbow color scheme.}
-  \item{ax}{Optional graphics device. Default is \code{NULL}, which uses the current device.}
   \item{mt}{Optional main title for the plot.}
+  \item{\dots}{Additional arguments to be passed to the underlying \code{\link{boxplot}} function.}
+}
+\value{
+  No return value. This function is called for its side effect of producing a boxplot visualization of the MCDA data matrix.
 }
 \details{
   This function generates boxplots for the columns of the given data matrix. It allows customization through labels, colors, and additional boxplot arguments. 

@@ -6,13 +6,13 @@
 Implements the MARCOS method for MCDM by evaluating alternatives based on their relationships to ideal and anti-ideal solutions.
 }
 \usage{
-marcos(dmatrix, bcvec, weights, normethod = "ratio", tiesmethod="average")
+marcos(dmatrix, bcvec, weights, normethod = "zavadskas", tiesmethod="average")
 }
 \arguments{
   \item{dmatrix}{Decision matrix where rows represent alternatives and columns represent criteria.}
   \item{bcvec}{Benefit-cost vector, specifying for each criterion whether it is a benefit (\code{1}) or a cost (\code{-1}).}
   \item{weights}{A vector of weights representing the relative importance of each criterion. Defaults to \code{"equal"}. See \code{\link{calcweights}} for details.}
-  \item{normethod}{The normalization method to be applied. Defaults to \code{"ratio"} for MARCOS. See \code{\link{calcnormal}} for details. }
+  \item{normethod}{The normalization method to be applied. Defaults to \code{"zavadskas"} (benefit: x/max, cost: min/x) as in the original MARCOS. See \code{\link{calcnormal}} for details. }
   \item{tiesmethod}{The ties method to be applied in rank calculation. The default value is 'average'. Other options are 'min', 'max', and 'none'.}
 }
 \details{

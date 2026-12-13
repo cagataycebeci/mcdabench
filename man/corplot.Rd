@@ -22,6 +22,9 @@ corplot(cormat, labsize = 10, fsize = 3, fcolor = "black",
   \item{shape}{Character, specifying either "circle" or "square" for visualization. Default is "square".}
   \item{displabels}{Logical, whether to display correlation values inside cells. Default is TRUE.}
 }
+\value{
+  No return value.
+}
 \examples{
 # Sample correlation matrix
 set.seed(123)

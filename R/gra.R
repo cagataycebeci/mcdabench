@@ -28,11 +28,8 @@ gra <- function(dmatrix, bcvec, weights, idesol = NULL, grdmethod="sum", rho=0.5
   if (is.null(idesol)) {
     idesol <- numeric(m)
     for (j in 1:m) {
-      if (bcvec[j] == 1) {
-        idesol[j] <- max(nmatrix[, j])
-      } else {
-        idesol[j] <- min(nmatrix[, j])
-      }
+      # nmatrix is already oriented (higher = better) for benefit and cost criteria
+      idesol[j] <- max(nmatrix[, j])
     }
   } else {
     if (length(idesol) != m) {
@@ -55,9 +52,9 @@ gra <- function(dmatrix, bcvec, weights, idesol = NULL, grdmethod="sum", rho=0.5
 
   # Calculating Grey Relation Degrees based on method
   if (grdmethod == "sum") {
-    greyreldegrees <- rowSums(greycoeffs * weights)
+    greyreldegrees <- rowSums(sweep(greycoeffs, 2, weights, "*"))
   } else {
-    greyreldegrees <- rowMeans(greycoeffs * weights)
+    greyreldegrees <- rowMeans(sweep(greycoeffs, 2, weights, "*"))
   }
 
   ranking <- rank(-greyreldegrees, ties.method = tiesmethod)
